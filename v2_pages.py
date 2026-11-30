@@ -74,6 +74,10 @@ def foot(c, home=False):
       <a href="snow-removal-signup.html">Snow removal sign-up</a>
       <a href="tree-care-northwest-ohio.html">Tree &amp; shrub trimming</a>
       <a href="mulch-installation-toledo-ohio.html">Mulch installation</a>
+      <a href="irrigation-sprinkler-systems-perrysburg-ohio.html">Irrigation &amp; sprinklers</a>
+      <a href="hydroseeding-perrysburg-ohio.html">Hydroseeding</a>
+      <a href="sod-installation-toledo-ohio.html">Sod installation</a>
+      <a href="outdoor-living.html">Outdoor living, fire pits &amp; kitchens</a>
       <a href="service-areas.html#seasonal-towns">Leaf removal &amp; snow by town</a>
     </div>
     <div>
@@ -89,6 +93,8 @@ def foot(c, home=False):
       <a href="guides.html">Guides</a>
       <a href="process.html">How we work</a>
       <a href="faq.html">FAQ</a>
+      <a href="reviews.html">Reviews</a>
+      <a href="contact.html">Contact</a>
       <a href="service-areas.html">Service areas</a>
       <a href="landscaping-columbus-ohio.html">Columbus &amp; Central Ohio</a>
       <a href="about.html">About</a>
@@ -376,6 +382,7 @@ def render_quote(c):
 '''
 
 import columbus as _col
+import town_depth as _td
 NO_GALLERY = set(_col.FILES) | {'privacy.html', 'terms.html', 'thank-you.html', 'warranty.html', 'review-notes.html', 'projects.html', 'before-after-gallery.html'}
 
 # Indexed city and service pages get the lazy Jobber form (2026-11-04). Same
@@ -538,13 +545,14 @@ def apply(c):
             img_url = c['BASE_URL'] + '/' + hero_img.group(1)
             t = re.sub(r'(<meta property="og:image" content=")[^"]+(")', lambda m: m.group(1) + img_url + m.group(2), t, count=1)
             t = re.sub(r'(<meta name="twitter:image" content=")[^"]+(")', lambda m: m.group(1) + img_url + m.group(2), t, count=1)
-        if 'tm-marquee' not in t and path.name not in _col.FILES:  # Columbus pages show labelled NW Ohio reviews instead
+        if 'tm-marquee' not in t and path.name not in _col.FILES and not _td.is_town_service(path.name):  # town pages: marquee made them near-duplicates  # Columbus pages show labelled NW Ohio reviews instead
             t = re.sub(r'(<section class="page-hero[^"]*".*?</section>)', lambda m: m.group(1) + '\n' + marquee_html(c), t, count=1, flags=re.S)
         # Every snow page points at the seasonal sign-up page (2026-10-26).
         if path.name.startswith('snow-removal') and path.name != 'snow-removal-signup.html' and 'tm-snow-cta' not in t:
             strip = ('<section class="tm-snow-cta"><div class="tm-wrap"><p><b>Winter sign-up is open.</b> Residential and commercial seasonal snow service. Reserve before the first storm.</p>'
                      f'<div class="tm-cta-row"><a class="tm-btn tm-btn-gold" href="snow-removal-signup.html">Sign up for winter service</a><a class="tm-btn tm-btn-line" href="tel:{c["TEL"]}">Call {c["PHONE"]}</a></div></div></section>\n')
             t = re.sub(r'(<div class="tm-marquee[^>]*>.*?</div>\s*</div>\s*)', lambda m: m.group(1) + strip, t, count=1, flags=re.S) if '<div class="tm-marquee' in t else t.replace('<main id="main">', '<main id="main">' + strip, 1)
+        t = _td.apply(path.name, t)  # unique local sections + less shared boilerplate on town pages (2026-11-30)
         # Columbus wave 1 (2026-11-30): one line on matching NW Ohio pages + the Central Ohio block on service-areas.
         if path.name in _col.CROSS and 'tm-col-cross' not in t:
             t = t.replace('<section class="tm-sec tm-quote', _col.crosslink_section(path.name) + '<section class="tm-sec tm-quote', 1) if '<section class="tm-sec tm-quote' in t else t.replace('</main>', _col.crosslink_section(path.name) + '</main>', 1)

@@ -811,3 +811,10 @@ body.tm-skin .reviews-section .stars,body.tm-skin .review-carousel .stars,body.t
 .tm-col-cross a,body.tm-col .tm-ch-copy p a,body.tm-col .tm-ch-list a{text-decoration:underline;text-underline-offset:2px}
 .tm-hero-credit{margin-top:14px;font-size:.78rem;opacity:.8}
 body.tm-col .tm-reviews{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+
+/* Town pages: folded services (2026-11-30) */
+.town-svc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.town-svc-block{padding:22px;border:1px solid var(--tm-line);border-radius:16px;background:var(--tm-paper);scroll-margin-top:96px}
+.town-svc-block h3{margin:0 0 10px;font-size:1.2rem;line-height:1.3}
+.town-svc-block p{margin:0 0 10px}
+.town-svc-block .internal-link-row a{text-decoration:underline;text-underline-offset:2px}

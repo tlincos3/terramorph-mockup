@@ -32,6 +32,7 @@ JOBBER_DIRECT_URL = 'https://clienthub.getjobber.com/hubs/e644a784-b214-4a2b-93d
 AREA_SERVED = [{"@type":"AdministrativeArea","name":"Wood County, OH"},{"@type":"AdministrativeArea","name":"Lucas County, OH"}] + [{"@type":"City","name":t + ", OH"} for t in SERVICE_TOWNS] + [{"@type":"City","name":t + ", MI"} for t in SERVICE_TOWNS_MI]
 
 import sustainable as _sus  # the 4 sustainable-landscape pages (2026-10-27)
+import irrigation_hydro as _ih  # irrigation + hydroseeding service pages (2026-11-30)
 import columbus as _col  # Columbus / Central Ohio wave 1, 14 pages (2026-11-30)
 import search_gap_pages as _gap  # lawn town pages, leaf guide, aeration + shrub pages (2026-11-24)
 
@@ -364,6 +365,7 @@ SERVICE_PHOTOS = {
     'water': [],
 }
 
+SERVICE_PHOTOS.update(_ih.PHOTOS)
 SERVICE_PHOTO_HEADINGS = {
     'patios': 'Patios, walkways, and seat walls our crews built.',
     'retaining': 'Retaining walls and block work our crews built.',
@@ -378,6 +380,7 @@ SERVICE_PHOTO_HEADINGS = {
     'fall-decor': 'Front entries our crews keep sharp.',
     'snow': 'Winter service.',
 }
+SERVICE_PHOTO_HEADINGS.update(_ih.HEADINGS)
 
 # Page filename -> service photo set. Checked in order; first hit wins.
 PAGE_PHOTO_RULES = [
@@ -1103,6 +1106,7 @@ SERVICE_FAQS = {
 }
 SERVICE_FAQS.update(_sus.FAQS)
 SERVICE_FAQS.update(_gap.FAQS)
+SERVICE_FAQS.update(_ih.FAQS)
 
 def service_page(filename, title, eyebrow, image, headline, lead, problem, outcome, cta, embed_jobber=False, depth='',
                  seo_title=None, seo_desc=None, crumb_parent=None, crumb=None, hero_alt=None, hero_credit=None,
@@ -1280,12 +1284,15 @@ service_page('lawn-maintenance.html', 'Lawn Maintenance', 'Recurring lawn and pr
              depth='<section class="section guide-index-section"><div class="container guide-grid">' + ''.join(f'<a class="guide-card" href="{h}"><span>Related</span><h3>{t}</h3><p>{d}</p><b>Open page &rarr;</b></a>' for h, t, d in [
                  (_gap.AERATION_FILE, 'Lawn Aeration and Overseeding', 'Core aeration and seed for thin, compacted clay lawns. Best done in early fall.'),
                  (_gap.SHRUB_FILE, 'Shrub and Hedge Trimming', 'Shrubs, bushes, and hedges shaped at the right time for each plant.'),
+                 (_ih.IRRIGATION_FILE, 'Irrigation and Sprinkler Systems', 'In-ground irrigation installed and repaired, zoned for clay soil.'),
+                 (_ih.HYDROSEED_FILE, 'Hydroseeding', 'New lawns, regraded yards and slopes seeded with mulch and binder.'),
                  ('lawn-maintenance-cost-northwest-ohio.html', 'Lawn Maintenance Cost in Northwest Ohio', 'What changes the price of recurring lawn maintenance.'),
                  ('seasonal-cleanups.html', 'Leaf Removal and Fall Cleanup', 'Leaves cleared and hauled away before the first snow.')]) + '</div></section>')
 _sus.build(globals())  # 4 sustainable-landscape pages (sustainable.py)
 _col.build(globals())  # 14 Columbus pages (columbus.py); own v2 layout, Columbus areaServed
 _keep_rotation = _review_rotation[0]  # new pages must not shift the review rotation on every later page
 _gap.build_service_pages(globals())  # aeration + shrub trimming service pages (search_gap_pages.py)
+_ih.build(globals())  # irrigation + hydroseeding service pages (irrigation_hydro.py)
 _review_rotation[0] = _keep_rotation
 CHAPTER_MEDIA = _sus.chapter_media()          # svc_v2: credited reference photos per chapter
 EXTRA_IMAGE_SITEMAP = _sus.image_sitemap_entries()
@@ -1913,7 +1920,9 @@ thank_you = f"""
 (root/'thank-you.html').write_text(page('Quote Request Received | Terramorph', 'Thank-you page for Terramorph quote requests in Wood and Lucas County.', thank_you, schema_for('thank-you.html', 'Quote Request Received', 'Thank-you page for Terramorph quote requests.')))
 
 def write_static_seo_files():
-    pages = ['index.html','quote.html','landscape-design.html','paver-patios-hardscapes.html','drainage-solutions.html','outdoor-lighting.html','lawn-maintenance.html','seasonal-cleanups.html','snow-removal.html','snow-removal-signup.html', _gap.AERATION_FILE, _gap.SHRUB_FILE] + _sus.FILES + _col.FILES + ['guides.html'] + [g['file'] for g in GUIDES] + [p['file'] for p in CITY_SERVICE_PAGES] + ['projects.html','about.html','service-areas.html','contact.html','privacy.html','terms.html']
+    pages = ['index.html','quote.html','landscape-design.html','paver-patios-hardscapes.html','drainage-solutions.html','outdoor-lighting.html','lawn-maintenance.html','seasonal-cleanups.html','snow-removal.html','snow-removal-signup.html', _gap.AERATION_FILE, _gap.SHRUB_FILE] + _ih.FILES + _sus.FILES + _col.FILES + ['guides.html'] + [g['file'] for g in GUIDES] + [p['file'] for p in CITY_SERVICE_PAGES] + ['projects.html','about.html','service-areas.html','contact.html','privacy.html','terms.html']
+    import town_fold
+    pages = [p for p in pages if p not in town_fold.FOLDED]
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     priorities = {'index.html':'1.0','quote.html':'0.95','contact.html':'0.9','drainage-solutions.html':'0.9','paver-patios-hardscapes.html':'0.9','landscape-design.html':'0.9'}
     for page_name in pages:
@@ -1963,14 +1972,16 @@ RETIRED_REDIRECTS = {name: 'projects.html' for name in [
     'oregon-seasonal-cleanup-case-study.html', 'rossford-walkway-patio-case-study.html',
 ]}
 
-def redirect_stub(target):
+def redirect_stub(target, label='Terramorph project photos'):
     url = BASE_URL + '/' + target
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved | Terramorph LLC</title>'
-            f'<meta name="robots" content="noindex, follow"><link rel="canonical" href="{url}">'
+            f'<meta name="robots" content="noindex, follow"><link rel="canonical" href="{url.split("#")[0]}">'
             f'<meta http-equiv="refresh" content="0; url={target}"></head>'
-            f'<body><p>This page has moved. <a href="{target}">Go to Terramorph project photos</a>.</p></body></html>\n')
+            f'<body><p>This page has moved. <a href="{target}">Go to {label}</a>.</p></body></html>\n')
 
 def retire_planning_examples():
+    import town_fold  # thin town x service pages fold into one page per town (2026-11-30)
+    town_fold.fold(root, redirect_stub)
     for name, target in RETIRED_REDIRECTS.items():
         (root / name).write_text(redirect_stub(target))
     card = re.compile(r'<a class="guide-card[^"]*" href="(?:' + '|'.join(re.escape(n) for n in RETIRED_REDIRECTS) + r')">.*?</a>', re.S)
@@ -2113,6 +2124,12 @@ def sitemap_lastmod():
         return out or today
     path = root / 'sitemap.xml'
     xml = re.sub(r'<lastmod>[^<]*</lastmod>', '', path.read_text())
+    import town_fold  # folded town pages are redirects now: keep them out of both sitemaps
+    _gone = '|'.join(re.escape(n) for n in town_fold.FOLDED)
+    xml = re.sub(r'\s*<url>\s*<loc>' + re.escape(BASE_URL) + r'/(?:' + _gone + r')</loc>.*?</url>', '', xml, flags=re.S)
+    _img = root / 'image-sitemap.xml'
+    if _img.exists():
+        _img.write_text(re.sub(r'\s*<url>\s*<loc>' + re.escape(BASE_URL) + r'/(?:' + _gone + r')</loc>.*?</url>', '', _img.read_text(), flags=re.S))
     def add(m):
         loc = m.group(1)
         name = 'index.html' if loc.rstrip('/') == BASE_URL else loc.rsplit('/', 1)[-1]
@@ -2120,7 +2137,7 @@ def sitemap_lastmod():
     path.write_text(re.sub(r'<loc>([^<]+)</loc>', add, xml))
     (root / f'{INDEXNOW_KEY}.txt').write_text(INDEXNOW_KEY)
 
-TM_CSS_VERSION = '3.19'
+TM_CSS_VERSION = '3.20'
 
 def apply_v2_design():
     import v2_pages

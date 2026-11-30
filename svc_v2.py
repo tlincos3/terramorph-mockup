@@ -31,6 +31,11 @@ SERVICES = {
     'shrub-hedge-trimming-northwest-ohio.html': {'name': 'Shrub and Hedge Trimming', 'city_prefix': None, 'photos': 'shrubs', 'caption_alt': True, 'reviewed': 'November 2026',
         'gallery_h2': 'Shrubs and hedge rows from Terramorph project photos.',
         'chapter_photos': ['assets/real-front-bed-curved-boxwood.webp', 'assets/real-foundation-planting.webp', 'assets/real-fence-line-planting.webp', None, None, 'assets/real-estate-front-bed.webp']},
+    # Irrigation + hydroseeding (2026-11-30, irrigation_hydro.py). Irrigation has no system photos yet: copy-only chapters.
+    'irrigation-sprinkler-systems-perrysburg-ohio.html': {'name': 'Irrigation and Sprinkler Systems', 'city_prefix': None, 'photos': 'irrigation', 'caption_alt': True, 'reviewed': 'November 2026',
+        'gallery_h2': 'Lawns and beds that stay green through August.', 'chapter_photos': [None, None, None, None]},
+    'hydroseeding-perrysburg-ohio.html': {'name': 'Hydroseeding', 'city_prefix': None, 'photos': 'hydroseed', 'caption_alt': True, 'reviewed': 'November 2026',
+        'gallery_h2': 'Hydroseeding and the lawns it grows.', 'chapter_photos': ['assets/real-hydroseed.webp', 'assets/real-navy-home-stripes.webp', None, None]},
     # Sustainable-landscape pages (2026-10-27). Empty photo sets: no Terramorph job
     # photos yet, so no "our crews built" gallery. Chapter photos are credited
     # reference photos from sustainable.py (CHAPTER_MEDIA), never shown as our work.
@@ -98,6 +103,8 @@ import sustainable as _sus
 ANSWERS.update(_sus.ANSWERS)
 import search_gap_pages as _gap
 ANSWERS.update(_gap.ANSWERS)
+import irrigation_hydro as _ih
+ANSWERS.update(_ih.ANSWERS)
 
 ICONS = {
     'walk': '<path d="M12 21s-6-5.6-6-10.5A6 6 0 0 1 18 10.5C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',
@@ -357,7 +364,8 @@ def rebuild(c, name, t):
         # Town pages only: cost guides like snow-removal-cost-northwest-ohio.html are not towns.
         towns = sorted(((p.name[len(pre):-len('-ohio.html')].replace('-', ' ').title(), p.name)
                         for pre in prefixes for p in c['root'].glob(pre + '*-ohio.html')
-                        if '-cost-' not in p.name and 'northwest' not in p.name))
+                        if '-cost-' not in p.name and 'northwest' not in p.name
+                        and 'http-equiv="refresh"' not in p.read_text()[:800]))
         if towns:
             chips_html = ''.join(f'<a href="{fn}">{town}</a>' for town, fn in towns)
             out.append(f'<section class="tm-sec-tight tm-paper tm-svc-towns"><div class="tm-wrap"><p class="tm-label">Near you</p><h2 class="tm-h2" style="margin-bottom:22px">{svc} by town.</h2><div class="tm-town-list">{chips_html}</div></div></section>')
