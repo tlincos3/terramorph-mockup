@@ -793,3 +793,21 @@ body.tm-skin .reviews-section .stars,body.tm-skin .review-carousel .stars,body.t
 .tm-compare-note{margin:22px 0 0;color:var(--tm-muted);max-width:70ch}
 @media(max-width:640px){.tm-compare{font-size:.88rem}.tm-compare th,.tm-compare td{padding:10px 6px}.tm-compare tbody th{width:auto}}
 @media(max-width:860px){body.tm-skin .page-hero:has(.tm-hero-credit) .page-hero-content{padding-bottom:124px}}
+
+/* Columbus wave 1 (2026-11-30): honesty note, permit list, notes */
+.tm-honest-sec{padding-top:22px;padding-bottom:6px}
+.tm-honest{margin:0;padding:18px 22px;border:1px solid var(--tm-line);border-left:4px solid var(--tm-gold);border-radius:14px;background:var(--tm-paper);color:var(--tm-ink,#1c2a22);font-size:1rem;line-height:1.6}
+.tm-honest b{color:var(--tm-ink,#1c2a22)}
+.tm-permits{display:grid;gap:0;margin:18px 0 8px;border:1px solid var(--tm-line);border-radius:12px;overflow:hidden;background:var(--tm-paper)}
+.tm-permit-row{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:14px;padding:12px 16px;border-top:1px solid var(--tm-line)}
+.tm-permit-row:first-child{border-top:0}
+.tm-permit-row b{font-weight:700}
+.tm-permit-row a{text-decoration:underline;text-underline-offset:2px}
+@media(max-width:640px){.tm-permit-row{grid-template-columns:1fr;gap:4px}}
+.tm-checked{font-size:.86rem;opacity:.8;margin-top:6px}
+.tm-col-note{margin-top:18px;font-size:.95rem;opacity:.85}
+.tm-col-cross{padding-top:18px;padding-bottom:18px}
+.tm-col-cross p{margin:0;padding:16px 20px;border:1px solid var(--tm-line);border-radius:14px;background:var(--tm-paper)}
+.tm-col-cross a,body.tm-col .tm-ch-copy p a,body.tm-col .tm-ch-list a{text-decoration:underline;text-underline-offset:2px}
+.tm-hero-credit{margin-top:14px;font-size:.78rem;opacity:.8}
+body.tm-col .tm-reviews{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}

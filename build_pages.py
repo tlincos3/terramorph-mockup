@@ -32,6 +32,7 @@ JOBBER_DIRECT_URL = 'https://clienthub.getjobber.com/hubs/e644a784-b214-4a2b-93d
 AREA_SERVED = [{"@type":"AdministrativeArea","name":"Wood County, OH"},{"@type":"AdministrativeArea","name":"Lucas County, OH"}] + [{"@type":"City","name":t + ", OH"} for t in SERVICE_TOWNS] + [{"@type":"City","name":t + ", MI"} for t in SERVICE_TOWNS_MI]
 
 import sustainable as _sus  # the 4 sustainable-landscape pages (2026-10-27)
+import columbus as _col  # Columbus / Central Ohio wave 1, 14 pages (2026-11-30)
 import search_gap_pages as _gap  # lawn town pages, leaf guide, aeration + shrub pages (2026-11-24)
 
 SAME_AS_URLS = [
@@ -1045,7 +1046,7 @@ def schema_for(page_name, title, desc, faqs=None, service=None, extra_services=N
     base = {
       "@context":"https://schema.org",
       "@graph":[
-        {"@type":["LocalBusiness","LandscapingBusiness","HomeAndConstructionBusiness"],"@id":BASE_URL+"/#business","name":BUSINESS_NAME,"alternateName":["Terramorph","Terramorph Outdoor Transformation Co."],"url":BASE_URL+"/","image":BASE_URL+"/assets/real-hero.webp","logo":BASE_URL+"/assets/logo.png","telephone":PHONE,"address":{"@type":"PostalAddress","streetAddress":BUSINESS_STREET,"addressLocality":BUSINESS_CITY,"addressRegion":BUSINESS_REGION,"postalCode":BUSINESS_POSTAL,"addressCountry":BUSINESS_COUNTRY},"contactPoint":{"@type":"ContactPoint","telephone":PHONE,"contactType":"customer service","areaServed":["Wood County OH","Lucas County OH","Northwest Ohio"],"availableLanguage":"English"},"sameAs":SAME_AS_URLS,"knowsAbout":KNOWS_ABOUT,"areaServed":AREA_SERVED,"geo":{"@type":"GeoCoordinates","latitude":BUSINESS_GEO[0],"longitude":BUSINESS_GEO[1]},"hasMap":GOOGLE_PROFILE_URL,"openingHoursSpecification":OPENING_HOURS,"founder":[{"@type":"Person","name":"Ty Lincoln"},{"@type":"Person","name":"Trent Lincoln"}],"description":"Landscape design, patios, drainage, outdoor lighting, lawn maintenance, seasonal cleanups, snow removal, and outdoor property work in Wood and Lucas County."},
+        {"@type":["LocalBusiness","LandscapingBusiness","HomeAndConstructionBusiness"],"@id":BASE_URL+"/#business","name":BUSINESS_NAME,"alternateName":["Terramorph","Terramorph Outdoor Transformation Co."],"url":BASE_URL+"/","image":BASE_URL+"/assets/real-hero.webp","logo":BASE_URL+"/assets/logo.png","telephone":PHONE,"address":{"@type":"PostalAddress","streetAddress":BUSINESS_STREET,"addressLocality":BUSINESS_CITY,"addressRegion":BUSINESS_REGION,"postalCode":BUSINESS_POSTAL,"addressCountry":BUSINESS_COUNTRY},"contactPoint":{"@type":"ContactPoint","telephone":PHONE,"contactType":"customer service","areaServed":["Wood County OH","Lucas County OH","Northwest Ohio"],"availableLanguage":"English"},"sameAs":SAME_AS_URLS,"knowsAbout":KNOWS_ABOUT,"areaServed":AREA_SERVED + _col.COLUMBUS_AREA_SERVED,"geo":{"@type":"GeoCoordinates","latitude":BUSINESS_GEO[0],"longitude":BUSINESS_GEO[1]},"hasMap":GOOGLE_PROFILE_URL,"openingHoursSpecification":OPENING_HOURS,"founder":[{"@type":"Person","name":"Ty Lincoln"},{"@type":"Person","name":"Trent Lincoln"}],"description":"Landscape design, patios, drainage, outdoor lighting, lawn maintenance, seasonal cleanups, snow removal, and outdoor property work in Wood and Lucas County."},
         {"@type":"WebSite","@id":BASE_URL+"/#website","url":BASE_URL+"/","name":"Terramorph LLC","publisher":{"@id":BASE_URL+"/#business"}},
         {"@type":"Organization","@id":BASE_URL+"/#organization","name":BUSINESS_NAME,"url":BASE_URL+"/","logo":BASE_URL+"/assets/logo.png","sameAs":SAME_AS_URLS},
         {"@type":"WebPage","name":title,"description":desc,"url":page_url,"isPartOf":{"@id":BASE_URL+"/#website"},"primaryImageOfPage":{"@id":page_url+"#primaryimage"}},
@@ -1282,12 +1283,13 @@ service_page('lawn-maintenance.html', 'Lawn Maintenance', 'Recurring lawn and pr
                  ('lawn-maintenance-cost-northwest-ohio.html', 'Lawn Maintenance Cost in Northwest Ohio', 'What changes the price of recurring lawn maintenance.'),
                  ('seasonal-cleanups.html', 'Leaf Removal and Fall Cleanup', 'Leaves cleared and hauled away before the first snow.')]) + '</div></section>')
 _sus.build(globals())  # 4 sustainable-landscape pages (sustainable.py)
+_col.build(globals())  # 14 Columbus pages (columbus.py); own v2 layout, Columbus areaServed
 _keep_rotation = _review_rotation[0]  # new pages must not shift the review rotation on every later page
 _gap.build_service_pages(globals())  # aeration + shrub trimming service pages (search_gap_pages.py)
 _review_rotation[0] = _keep_rotation
 CHAPTER_MEDIA = _sus.chapter_media()          # svc_v2: credited reference photos per chapter
 EXTRA_IMAGE_SITEMAP = _sus.image_sitemap_entries()
-AUTHORITY_SKIP = set(_sus.FILES) | set(_gap.SKIP_AUTHORITY)              # they carry their own answer card and FAQ schema
+AUTHORITY_SKIP = set(_sus.FILES) | set(_gap.SKIP_AUTHORITY) | set(_col.FILES)              # they carry their own answer card and FAQ schema
 CLEANUP_PHOTOS = [
     ('Fall leaf cleanup crew at work', 'assets/real-fall-leaf-crew.webp'),
     ('Commercial walk-behind leaf blower on a finished lawn', 'assets/real-fall-windstorm-blower.webp'),
@@ -1911,7 +1913,7 @@ thank_you = f"""
 (root/'thank-you.html').write_text(page('Quote Request Received | Terramorph', 'Thank-you page for Terramorph quote requests in Wood and Lucas County.', thank_you, schema_for('thank-you.html', 'Quote Request Received', 'Thank-you page for Terramorph quote requests.')))
 
 def write_static_seo_files():
-    pages = ['index.html','quote.html','landscape-design.html','paver-patios-hardscapes.html','drainage-solutions.html','outdoor-lighting.html','lawn-maintenance.html','seasonal-cleanups.html','snow-removal.html','snow-removal-signup.html', _gap.AERATION_FILE, _gap.SHRUB_FILE] + _sus.FILES + ['guides.html'] + [g['file'] for g in GUIDES] + [p['file'] for p in CITY_SERVICE_PAGES] + ['projects.html','about.html','service-areas.html','contact.html','privacy.html','terms.html']
+    pages = ['index.html','quote.html','landscape-design.html','paver-patios-hardscapes.html','drainage-solutions.html','outdoor-lighting.html','lawn-maintenance.html','seasonal-cleanups.html','snow-removal.html','snow-removal-signup.html', _gap.AERATION_FILE, _gap.SHRUB_FILE] + _sus.FILES + _col.FILES + ['guides.html'] + [g['file'] for g in GUIDES] + [p['file'] for p in CITY_SERVICE_PAGES] + ['projects.html','about.html','service-areas.html','contact.html','privacy.html','terms.html']
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     priorities = {'index.html':'1.0','quote.html':'0.95','contact.html':'0.9','drainage-solutions.html':'0.9','paver-patios-hardscapes.html':'0.9','landscape-design.html':'0.9'}
     for page_name in pages:
@@ -2118,7 +2120,7 @@ def sitemap_lastmod():
     path.write_text(re.sub(r'<loc>([^<]+)</loc>', add, xml))
     (root / f'{INDEXNOW_KEY}.txt').write_text(INDEXNOW_KEY)
 
-TM_CSS_VERSION = '3.18'
+TM_CSS_VERSION = '3.19'
 
 def apply_v2_design():
     import v2_pages

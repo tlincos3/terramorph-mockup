@@ -187,6 +187,22 @@ else:
         if not (_docs/_need).exists():
             errors.append(f'docs/{_need} missing')
 
+# Columbus pages (2026-11-30): no two may share more than half their body word 5-grams
+# (Google doorway / scaled-content rules). Shared chrome (header, footer, nav) is excluded.
+import itertools as _it
+def _shingles(path):
+    t = path.read_text(errors='ignore')
+    t = re.sub(r'(?is)<(script|style|header|footer|nav)\b.*?</\1>', ' ', t)
+    t = re.sub(r'<[^>]+>', ' ', t).lower()
+    w = re.findall(r"[a-z0-9']+", t)
+    return {' '.join(w[i:i+5]) for i in range(len(w) - 4)}
+_col_pages = [p for p in ROOT.glob('*.html') if re.search(r'-(columbus|dublin|powell|new-albany|upper-arlington|lewis-center|hilliard|westerville|worthington|gahanna|delaware|bexley|grove-city)-ohio\.html$', p.name)]
+_sh = {p.name: _shingles(p) for p in _col_pages}
+for _a, _b in _it.combinations(sorted(_sh), 2):
+    _inter = len(_sh[_a] & _sh[_b]); _small = min(len(_sh[_a]), len(_sh[_b])) or 1
+    if _inter / _small > 0.50:
+        errors.append(f'Columbus near-duplicate: {_a} vs {_b} share {_inter/_small:.0%} of 5-grams')
+
 print(f'HTML files: {len(HTML_FILES)}')
 print(f'Errors: {len(errors)}')
 for e in errors[:200]: print('ERROR:', e)

@@ -90,6 +90,7 @@ def foot(c, home=False):
       <a href="process.html">How we work</a>
       <a href="faq.html">FAQ</a>
       <a href="service-areas.html">Service areas</a>
+      <a href="landscaping-columbus-ohio.html">Columbus &amp; Central Ohio</a>
       <a href="about.html">About</a>
     </div>
     <div>
@@ -374,7 +375,8 @@ def render_quote(c):
 {c['project_savings_block']('#request-form')}
 '''
 
-NO_GALLERY = {'privacy.html', 'terms.html', 'thank-you.html', 'warranty.html', 'review-notes.html', 'projects.html', 'before-after-gallery.html'}
+import columbus as _col
+NO_GALLERY = set(_col.FILES) | {'privacy.html', 'terms.html', 'thank-you.html', 'warranty.html', 'review-notes.html', 'projects.html', 'before-after-gallery.html'}
 
 # Indexed city and service pages get the lazy Jobber form (2026-11-04). Same
 # markup as every other page ([data-jobber-lazy] + app.js initLazyJobber), so
@@ -460,6 +462,10 @@ def write_llms_txt(c):
 ## Local pages and guides
 {local_lines}
 
+## Central Ohio (Columbus), from 2027
+Designed and managed by Terramorph from Perrysburg; installed by vetted, insured Central Ohio partner crews. No Columbus office.
+{_col.llms_lines(B)}
+
 ## More
 - [Project photos]({B}/projects.html): real Terramorph jobs.
 - [Service areas]({B}/service-areas.html)
@@ -532,11 +538,16 @@ def apply(c):
             img_url = c['BASE_URL'] + '/' + hero_img.group(1)
             t = re.sub(r'(<meta property="og:image" content=")[^"]+(")', lambda m: m.group(1) + img_url + m.group(2), t, count=1)
             t = re.sub(r'(<meta name="twitter:image" content=")[^"]+(")', lambda m: m.group(1) + img_url + m.group(2), t, count=1)
-        if 'tm-marquee' not in t:
+        if 'tm-marquee' not in t and path.name not in _col.FILES:  # Columbus pages show labelled NW Ohio reviews instead
             t = re.sub(r'(<section class="page-hero[^"]*".*?</section>)', lambda m: m.group(1) + '\n' + marquee_html(c), t, count=1, flags=re.S)
         # Every snow page points at the seasonal sign-up page (2026-10-26).
         if path.name.startswith('snow-removal') and path.name != 'snow-removal-signup.html' and 'tm-snow-cta' not in t:
             strip = ('<section class="tm-snow-cta"><div class="tm-wrap"><p><b>Winter sign-up is open.</b> Residential and commercial seasonal snow service. Reserve before the first storm.</p>'
                      f'<div class="tm-cta-row"><a class="tm-btn tm-btn-gold" href="snow-removal-signup.html">Sign up for winter service</a><a class="tm-btn tm-btn-line" href="tel:{c["TEL"]}">Call {c["PHONE"]}</a></div></div></section>\n')
             t = re.sub(r'(<div class="tm-marquee[^>]*>.*?</div>\s*</div>\s*)', lambda m: m.group(1) + strip, t, count=1, flags=re.S) if '<div class="tm-marquee' in t else t.replace('<main id="main">', '<main id="main">' + strip, 1)
+        # Columbus wave 1 (2026-11-30): one line on matching NW Ohio pages + the Central Ohio block on service-areas.
+        if path.name in _col.CROSS and 'tm-col-cross' not in t:
+            t = t.replace('<section class="tm-sec tm-quote', _col.crosslink_section(path.name) + '<section class="tm-sec tm-quote', 1) if '<section class="tm-sec tm-quote' in t else t.replace('</main>', _col.crosslink_section(path.name) + '</main>', 1)
+        if path.name == 'service-areas.html' and 'id="central-ohio"' not in t:
+            t = t.replace('</main>', _col.service_areas_section() + '</main>', 1)
         path.write_text(t)
